@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>URBS — Denúncias Urbanas | Fortaleza</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:          #f2f5f7;
+      --surface:     #ffffff;
+      --ink:         #1b2733;
+      --muted:       #64748b;
+      --faint:       #94a3b8;
+      --line:        #e3e8ee;
+      --primary:     #0f5d63;
+      --primary-dk:  #0b474c;
+      --primary-soft:#e6f0f0;
+      --pending:     #b45309;
+      --pending-bg:  #fdf0e1;
+      --progress:    #1d4ed8;
+      --progress-bg: #e7eefc;
+      --resolved:    #15803d;
+      --resolved-bg: #e6f4ea;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.55;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---------- Barra institucional ---------- */
+    .topbar {
+      background: var(--primary);
+      color: #fff;
+    }
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .mark {
+      width: 38px; height: 38px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.14);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Libre Franklin', sans-serif;
+      font-weight: 700; font-size: 18px; letter-spacing: 0.5px;
+    }
+    .brand-name { font-family: 'Libre Franklin', sans-serif; font-weight: 600; font-size: 18px; letter-spacing: 0.2px; }
+    .brand-sub { font-size: 13px; color: rgba(255,255,255,0.78); margin-top: 1px; }
+    .topbar-tag {
+      margin-left: auto;
+      font-size: 12px;
+      letter-spacing: 0.4px;
+      color: rgba(255,255,255,0.82);
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 20px;
+      padding: 5px 13px;
+    }
+
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 24px 72px; }
+
+    /* ---------- Indicadores ---------- */
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 30px; }
+    .metric {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .metric .label { font-size: 12px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+    .metric .value { font-family: 'Libre Franklin', sans-serif; font-weight: 600; font-size: 32px; line-height: 1.1; margin-top: 8px; }
+    .metric .bar { height: 3px; border-radius: 3px; margin-top: 12px; background: var(--line); }
+    .metric.total    .value { color: var(--primary); }   .metric.total .bar    { background: var(--primary); }
+    .metric.pend     .value { color: var(--pending); }    .metric.pend .bar     { background: var(--pending); }
+    .metric.andam    .value { color: var(--progress); }   .metric.andam .bar    { background: var(--progress); }
+    .metric.resolv   .value { color: var(--resolved); }   .metric.resolv .bar   { background: var(--resolved); }
+
+    /* ---------- Layout principal ---------- */
+    .cols { display: grid; grid-template-columns: 360px 1fr; gap: 24px; align-items: start; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .card-title {
+      font-family: 'Libre Franklin', sans-serif;
+      font-weight: 600;
+      font-size: 17px;
+      margin-bottom: 4px;
+    }
+    .card-hint { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+
+    .form-side { position: sticky; top: 24px; }
+
+    /* ---------- Formulário ---------- */
+    label { display: block; font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 6px; }
+    .field { margin-bottom: 16px; }
+    input, select, textarea {
+      width: 100%;
+      background: #fff;
+      border: 1px solid #d4dbe3;
+      border-radius: 8px;
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      padding: 10px 12px;
+    }
+    textarea { resize: vertical; min-height: 88px; }
+    input::placeholder, textarea::placeholder { color: var(--faint); }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15,93,99,0.12);
+    }
+
+    .btn {
+      width: 100%;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 18px;
+      background: var(--primary);
+      color: #fff;
+      transition: background .15s;
+    }
+    .btn:hover { background: var(--primary-dk); }
+
+    /* ---------- Filtros ---------- */
+    .listhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; }
+    .filtros { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      font-size: 13px; font-weight: 500;
+      background: #fff;
+      border: 1px solid #d4dbe3;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all .12s;
+    }
+    .chip:hover { border-color: var(--primary); color: var(--primary); }
+    .chip.ativo { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-dk); }
+
+    /* ---------- Lista de denúncias ---------- */
+    .denuncia {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 12px;
+    }
+    .d-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+    .d-titulo { font-family: 'Libre Franklin', sans-serif; font-weight: 600; font-size: 17px; color: var(--ink); }
+    .d-meta { font-size: 12.5px; color: var(--muted); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+    .d-meta .tag { color: var(--primary); font-weight: 500; }
+    .d-desc { color: #45525f; margin: 12px 0; font-size: 14.5px; }
+
+    .badge {
+      font-size: 12px; font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 20px;
+      white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .badge.pendente     { background: var(--pending-bg);  color: var(--pending); }
+    .badge.em_andamento { background: var(--progress-bg); color: var(--progress); }
+    .badge.resolvido    { background: var(--resolved-bg); color: var(--resolved); }
+
+    .d-acoes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .mini {
+      font-size: 12.5px; font-weight: 500;
+      background: #fff;
+      border: 1px solid #d4dbe3;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all .12s;
+    }
+    .mini:hover { border-color: var(--primary); color: var(--primary); }
+    .mini.del:hover { border-color: #dc2626; color: #dc2626; }
+
+    .vazio {
+      color: var(--muted);
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 860px) {
+      .cols { grid-template-columns: 1fr; }
+      .form-side { position: static; }
+    }
+    @media (max-width: 560px) {
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .topbar-tag { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="mark">U</div>
+      <div>
+        <div class="brand-name">URBS · Denúncias Urbanas</div>
+        <div class="brand-sub">Canal cidadão de registro e acompanhamento — Fortaleza/CE</div>
+      </div>
+      <div class="topbar-tag">Plataforma cívica</div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- Indicadores -->
+    <section class="metrics">
+      <div class="metric total"><div class="label">Total</div><div class="value" id="st-total">0</div><div class="bar"></div></div>
+      <div class="metric pend"><div class="label">Pendentes</div><div class="value" id="st-pend">0</div><div class="bar"></div></div>
+      <div class="metric andam"><div class="label">Em andamento</div><div class="value" id="st-andam">0</div><div class="bar"></div></div>
+      <div class="metric resolv"><div class="label">Resolvidas</div><div class="value" id="st-resolv">0</div><div class="bar"></div></div>
+    </section>
+
+    <div class="cols">
+      <!-- Formulário -->
+      <aside class="form-side">
+        <div class="card">
+          <div class="card-title">Registrar denúncia</div>
+          <div class="card-hint">Informe os dados do problema observado na cidade.</div>
+
+          <div class="field">
+            <label>Título</label>
+            <input id="f-titulo" placeholder="Ex.: Buraco na via" maxlength="80" />
+          </div>
+          <div class="field">
+            <label>Bairro</label>
+            <input id="f-bairro" placeholder="Ex.: Aldeota" maxlength="60" />
+          </div>
+          <div class="field">
+            <label>Categoria</label>
+            <select id="f-categoria">
+              <option value="buraco">Buraco na via</option>
+              <option value="iluminacao">Iluminação pública</option>
+              <option value="lixo">Lixo / Entulho</option>
+              <option value="calcada">Calçada</option>
+              <option value="sinalizacao">Sinalização</option>
+              <option value="outro">Outro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Descrição</label>
+            <textarea id="f-descricao" placeholder="Descreva o problema com detalhes..." maxlength="500"></textarea>
+          </div>
+          <button class="btn" onclick="criarDenuncia()">Enviar denúncia</button>
+        </div>
+      </aside>
+
+      <!-- Lista -->
+      <main>
+        <div class="listhead">
+          <div class="card-title" style="margin:0;">Denúncias registradas</div>
+          <div class="filtros" id="filtros">
+            <span class="chip ativo" data-status="" onclick="filtrar('')">Todas</span>
+            <span class="chip" data-status="pendente" onclick="filtrar('pendente')">Pendentes</span>
+            <span class="chip" data-status="em_andamento" onclick="filtrar('em_andamento')">Em andamento</span>
+            <span class="chip" data-status="resolvido" onclick="filtrar('resolvido')">Resolvidas</span>
+          </div>
+        </div>
+        <div id="lista"></div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Base da API. Como o Flask serve esta página, podemos usar caminho relativo.
+    const API = "/api";
+    let filtroAtual = "";
+
+    const rotuloStatus = {
+      pendente: "Pendente",
+      em_andamento: "Em andamento",
+      resolvido: "Resolvido",
+    };
+
+    // ---- Carrega estatísticas ----
+    async function carregarStats() {
+      const r = await fetch(`${API}/stats`);
+      const s = await r.json();
+      document.getElementById("st-total").textContent  = s.total || 0;
+      document.getElementById("st-pend").textContent   = s.por_status?.pendente || 0;
+      document.getElementById("st-andam").textContent  = s.por_status?.em_andamento || 0;
+      document.getElementById("st-resolv").textContent = s.por_status?.resolvido || 0;
+    }
+
+    // ---- Carrega a lista ----
+    async function carregarLista() {
+      const url = filtroAtual ? `${API}/denuncias?status=${filtroAtual}` : `${API}/denuncias`;
+      const r = await fetch(url);
+      const dados = await r.json();
+      const lista = document.getElementById("lista");
+
+      if (!dados.length) {
+        lista.innerHTML = `<div class="vazio">Nenhuma denúncia encontrada para este filtro.</div>`;
+        return;
+      }
+
+      lista.innerHTML = dados.map(d => `
+        <div class="denuncia ${d.status}">
+          <div class="d-top">
+            <div>
+              <div class="d-titulo">${escapar(d.titulo)}</div>
+              <div class="d-meta">
+                <span>#${d.id}</span>
+                <span class="tag">${d.categoria.toUpperCase()}</span>
+                <span>${escapar(d.bairro)}</span>
+                <span>${d.data_criacao.replace("T", " ")}</span>
+              </div>
+            </div>
+            <span class="badge ${d.status}">${rotuloStatus[d.status]}</span>
+          </div>
+          <div class="d-desc">${escapar(d.descricao)}</div>
+          <div class="d-acoes">
+            ${botaoStatus(d, "pendente", "Marcar pendente")}
+            ${botaoStatus(d, "em_andamento", "Em andamento")}
+            ${botaoStatus(d, "resolvido", "Resolver")}
+            <button class="mini del" onclick="remover(${d.id})">Excluir</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function botaoStatus(d, status, texto) {
+      if (d.status === status) return "";
+      return `<button class="mini" onclick="mudarStatus(${d.id}, '${status}')">${texto}</button>`;
+    }
+
+    // ---- Cria denúncia ----
+    async function criarDenuncia() {
+      const corpo = {
+        titulo: document.getElementById("f-titulo").value,
+        descricao: document.getElementById("f-descricao").value,
+        categoria: document.getElementById("f-categoria").value,
+        bairro: document.getElementById("f-bairro").value,
+      };
+
+      const r = await fetch(`${API}/denuncias`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(corpo),
+      });
+
+      if (!r.ok) {
+        const erro = await r.json();
+        alert(erro.erro || "Erro ao registrar denúncia");
+        return;
+      }
+
+      document.getElementById("f-titulo").value = "";
+      document.getElementById("f-descricao").value = "";
+      document.getElementById("f-bairro").value = "";
+      atualizarTudo();
+    }
+
+    // ---- Muda status ----
+    async function mudarStatus(id, status) {
+      await fetch(`${API}/denuncias/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      atualizarTudo();
+    }
+
+    // ---- Remove ----
+    async function remover(id) {
+      if (!confirm("Excluir esta denúncia?")) return;
+      await fetch(`${API}/denuncias/${id}`, { method: "DELETE" });
+      atualizarTudo();
+    }
+
+    // ---- Filtro ----
+    function filtrar(status) {
+      filtroAtual = status;
+      document.querySelectorAll(".chip").forEach(c => {
+        c.classList.toggle("ativo", c.dataset.status === status);
+      });
+      carregarLista();
+    }
+
+    // ---- Util: evita injeção de HTML no texto do usuário ----
+    function escapar(txt) {
+      const div = document.createElement("div");
+      div.textContent = txt;
+      return div.innerHTML;
+    }
+
+    function atualizarTudo() {
+      carregarStats();
+      carregarLista();
+    }
+
+    atualizarTudo();
+  </script>
+</body>
+</html>
